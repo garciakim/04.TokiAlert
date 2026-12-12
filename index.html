@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+  <title>🌸 TokiAlert - Cute Twitch Alert in WebM 🌸</title>
+  <meta name="description" content ="Animate, style & export simple cartoon Twitch alerts. Customize, preview, and output your stream overlay">
+
+  <!-- External Library CDNs -->
+  <!-- Day.js for helper functions (if needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dayjs/1.10.6/dayjs.min.js"></script>
+  <!-- gifshot by Yahoo for highly robust client-side transparent GIF encoding -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gifshot/0.4.5/gifshot.min.js"></script>
+  
+  <!-- Cute Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Comfortaa:wght@400;700&family=Fredoka:wght@300..700&family=M+PLUS+Rounded+1c:wght@100;300;400;500;700;800;900&family=Nunito:ital,wght@0,300..900;1,300..900&family=Pacifico&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css" rel="stylesheet">
+  <script src="js/effects.js" type="application/javascript"></script>
+
+</head>
+<body>
+
+  <div id="app-container">
+
+    <!-- Tokiberry Styled Sidebar Editor -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <h1>🌸 TokiAlert - Cute Alert<span class="kawaii-heart-badge">ver 1</span></h1>
+        <p class="subtitle"> A very cute, simple alert animation for Twitch.<br>Customize, preview, and output your stream overlay</p>
+      </div>
+
+      <!-- Tab Buttons -->
+      <nav class="sidebar-tabs">
+        <button class="tab-btn active" data-tab="bubble">
+          <span>💬</span>
+          <span>Bubble</span>
+        </button>
+        <button class="tab-btn" data-tab="icon">
+          <span>💖</span>
+          <span>Icon</span>
+        </button>
+        <button class="tab-btn" data-tab="animation">
+          <span>✨</span>
+          <span>Anims</span>
+        </button>
+        <button class="tab-btn" data-tab="text">
+          <span>✍️</span>
+          <span>Label</span>
+        </button>
+        <button class="tab-btn" data-tab="export">
+          <span>🎞️</span>
+          <span>Export</span>
+        </button>
+      </nav>
+
+      <!-- Scrollable Configuration Area -->
+      <div class="sidebar-scroll">
+
+        <!-- PANEL 1: SPEECH BUBBLE STYLE -->
+        <div id="panel-bubble" class="tab-panel active">
+          <div class="settings-group">
+            <div class="group-title">⭐️ Bubble Style Presets</div>
+            <div class="presets-grid">
+              <button class="preset-btn active" onclick="loadBubblePreset('record')">🧁 Very Rounded</button>
+              <button class="preset-btn" onclick="loadBubblePreset('perfect')">🎈 Square Rounded</button>
+              <button class="preset-btn" onclick="loadBubblePreset('cloud')">☁️ Cozy Cloud</button>
+              <button class="preset-btn" onclick="loadBubblePreset('pixel')">👾 Retro Pixel</button>
+              <button class="preset-btn" onclick="loadBubblePreset('square')">⏹️ Sharp Square</button>
+              <button class="preset-btn" onclick="loadBubblePreset('diamond_shape')">♦️ Rhombus Diamond</button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="group-title">🎨 Colors & Outlines</div>
+            
+            <div class="form-item">
+              <label>Bubble Fill Color</label>
+              <div class="color-picker-wrapper">
+                <input type="color" id="color-bubble-fill" class="color-input" value="#FF7272" onchange="updateSettings()">
+                <div class="color-hex-label" id="hex-bubble-fill">#FF7272</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item">
+                <label>Outline Style</label>
+                <select id="select-bubble-outline" class="select-input" onchange="updateSettings()">
+                  <option value="none">No Outline</option>
+                  <option value="solid" selected>Solid Comic</option>
+                  <option value="dashed">Dashed Style</option>
+                </select>
+              </div>
+              <div class="form-item">
+                <label>Outline Width</label>
+                <div class="slider-container">
+                  <input type="range" id="input-bubble-stroke-width" class="slider" min="1" max="16" value="8" oninput="updateSettings()">
+                  <span class="slider-val" id="val-bubble-stroke-width">8</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>Outline Color</label>
+              <div class="color-picker-wrapper">
+                <input type="color" id="color-bubble-stroke" class="color-input" value="#4E1E00" onchange="updateSettings()">
+                <div class="color-hex-label" id="hex-bubble-stroke">#4E1E00</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="group-title">📐 Dimensions & Position</div>
+            <div class="form-item">
+              <label>Speech Bubble Size</label>
+              <div class="slider-container">
+                <input type="range" id="input-bubble-scale" class="slider" min="0.5" max="1.5" step="0.05" value="1.0" oninput="updateSettings()">
+                <span class="slider-val" id="val-bubble-scale">1.0</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-item">
+                <label>Tail Width</label>
+                <div class="slider-container">
+                  <input type="range" id="input-tail-width" class="slider" min="10" max="80" value="40" oninput="updateSettings()">
+                  <span class="slider-val" id="val-tail-width">40</span>
+                </div>
+              </div>
+              <div class="form-item">
+                <label>Tail Height</label>
+                <div class="slider-container">
+                  <input type="range" id="input-tail-height" class="slider" min="10" max="80" value="50" oninput="updateSettings()">
+                  <span class="slider-val" id="val-tail-height">50</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: ICON SETTINGS -->
+        <div id="panel-icon" class="tab-panel">
+          <div class="settings-group">
+            <div class="group-title">🧸 Choose Icon</div>
+            <div class="presets-grid" style="grid-template-columns: repeat(2, 1fr); gap: 8px;">
+              <button class="preset-btn active" onclick="loadIconPreset('heart')">🤍 Tilted Heart</button>
+              <button class="preset-btn" onclick="loadIconPreset('star')">⭐️ Twinkle Star</button>
+              <button class="preset-btn" onclick="loadIconPreset('crown')">👑 Cozy Crown</button>
+              <button class="preset-btn" onclick="loadIconPreset('candy')">🍬 Cute Candy</button>
+              <button class="preset-btn" onclick="loadIconPreset('diamond')">💎 Cute Diamond</button>
+              <button class="preset-btn" onclick="loadIconPreset('coin')">🪙 Gold Coin</button>
+              <button class="preset-btn" onclick="loadIconPreset('emoji')">✨ Custom Emoji</button>
+            </div>
+          </div>
+
+          <!-- Customizable Text/Emoji setting -->
+          <div class="settings-group" id="group-custom-emoji" style="display: none;">
+            <div class="group-title">😀 Custom Emoji / Character</div>
+            <div class="form-item">
+              <label for="input-custom-emoji">Type Emoji or Letter (e.g., 🐱, 🎀, 🍡, A)</label>
+              <input type="text" id="input-custom-emoji" class="input-text" value="🐱" oninput="updateSettings()">
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="group-title">🎨 Style & Colors</div>
+            
+            <div class="form-item">
+              <label>Icon Fill Color</label>
+              <div class="color-picker-wrapper">
+                <input type="color" id="color-icon-fill" class="color-input" value="#FFFFFF" onchange="updateSettings()">
+                <div class="color-hex-label" id="hex-icon-fill">#FFFFFF</div>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>Highlight Details Option</label>
+              <select id="select-highlight-option" class="select-input" onchange="updateSettings()">
+                <option value="match">Match Bubble Color (Ref Style)</option>
+                <option value="white">Soft White</option>
+                <option value="accent">Pastel Pink</option>
+                <option value="none">No Highlights</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item">
+                <label>Highlight Line Width</label>
+                <div class="slider-container">
+                  <input type="range" id="input-highlight-width" class="slider" min="1" max="10" value="4" oninput="updateSettings()">
+                  <span class="slider-val" id="val-highlight-width">4</span>
+                </div>
+              </div>
+              <div class="form-item">
+                <label>Rotation Tilt (deg)</label>
+                <div class="slider-container">
+                  <input type="range" id="input-icon-tilt" class="slider" min="-180" max="180" value="-10" oninput="updateSettings()">
+                  <span class="slider-val" id="val-icon-tilt">-10</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>Scale Factor</label>
+              <div class="slider-container">
+                <input type="range" id="input-icon-scale" class="slider" min="0.5" max="1.5" step="0.05" value="1.0" oninput="updateSettings()">
+                <span class="slider-val" id="val-icon-scale">1.0</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item">
+                <label>Offset X (px)</label>
+                <div class="slider-container">
+                  <input type="range" id="input-icon-x-offset" class="slider" min="-50" max="50" value="0" oninput="updateSettings()">
+                  <span class="slider-val" id="val-icon-x-offset">0</span>
+                </div>
+              </div>
+              <div class="form-item">
+                <label>Offset Y (px)</label>
+                <div class="slider-container">
+                  <input type="range" id="input-icon-y-offset" class="slider" min="-50" max="50" value="-10" oninput="updateSettings()">
+                  <span class="slider-val" id="val-icon-y-offset">-10</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 3: ANIMATION CONFIGURATIONS -->
+        <div id="panel-animation" class="tab-panel">
+          <div class="settings-group">
+            <div class="group-title">💬 Speech Bubble Animations</div>
+            
+            <div class="form-item">
+              <label for="select-bubble-anim">Animation Action</label>
+              <select id="select-bubble-anim" class="select-input" onchange="updateSettings()">
+                <option value="none">None (Static)</option>
+                <option value="bounce" selected>🎬 Jump & Bounce (High Energy)</option>
+                <option value="pulse">🌸 Soft Breathing Pulse</option>
+                <option value="wobble">🧁 Cute Jiggle / Wobble</option>
+                <option value="swing">🎏 Playful Hanging Swing</option>
+                <option value="shake">💥 Excited Rapid Shake</option>
+                <option value="elastic-pop">🍮 Squeezy Jelly (Elastic Pop)</option>
+                <option value="sideways-slide">🫣 Peek-a-Boo (Sideways Slide)</option>
+                <option value="wave-bob">🫧 Floating Wave Bob</option>
+                <option value="glitch-jump">👾 Cyber Glitch Jump</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item">
+                <label>Duration (s)</label>
+                <div class="slider-container">
+                  <input type="range" id="input-bubble-anim-duration" class="slider" min="0.5" max="4.0" step="0.1" value="1.8" oninput="updateSettings()">
+                  <span class="slider-val" id="val-bubble-anim-duration">1.8</span>
+                </div>
+              </div>
+              <div class="form-item">
+                <label>Intensity (Scale)</label>
+                <div class="slider-container">
+                  <input type="range" id="input-bubble-anim-intensity" class="slider" min="0.2" max="2.0" step="0.1" value="1.0" oninput="updateSettings()">
+                  <span class="slider-val" id="val-bubble-anim-intensity">1.0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="group-title">💖 Icon / Mascot Animations</div>
+            
+            <div class="form-item">
+              <label for="select-icon-anim">Animation Action</label>
+              <select id="select-icon-anim" class="select-input" onchange="updateSettings()">
+                <option value="none">None (Static)</option>
+                <option value="heartbeat" selected>💓 Classic Heartbeat (Double Thump)</option>
+                <option value="float">☁️ Dreamy Floating Drift</option>
+                <option value="spin">🎡 Merry-Go-Round Spin</option>
+                <option value="squish">🍡 Elastic Squish & Stretch</option>
+                <option value="jiggle">🌟 Playful Rotate Jiggle</option>
+                <option value="wiggle-wave">🌊 Playful Wiggle Wave</option>
+                <option value="blinky-shine">✨ Magical Blinky Shine</option>
+                <option value="clockwork-swing">🕰️ Clockwork Pendulum Swing</option>
+                <option value="hypnotic-spiral">🌀 Hypnotic Spiral Zoom</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item">
+                <label>Duration (s)</label>
+                <div class="slider-container">
+                  <input type="range" id="input-icon-anim-duration" class="slider" min="0.5" max="4.0" step="0.1" value="1.2" oninput="updateSettings()">
+                  <span class="slider-val" id="val-icon-anim-duration">1.2</span>
+                </div>
+              </div>
+              <div class="form-item">
+                <label>Intensity (Scale)</label>
+                <div class="slider-container">
+                  <input type="range" id="input-icon-anim-intensity" class="slider" min="0.2" max="2.0" step="0.1" value="1.0" oninput="updateSettings()">
+                  <span class="slider-val" id="val-icon-anim-intensity">1.0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label class="preset-btn" style="width: 100%; border-color: var(--candy-pink); background: #FFF5F7;" onclick="syncAnimTimes()">
+                🔄 Sync Animation Loop Durations
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 4: TEXT / LABEL CUSTOMIZER -->
+        <div id="panel-text" class="tab-panel">
+          <div class="settings-group">
+            <div class="group-title">✍️ Label Text (Twitch Style)</div>
+            
+            <div class="form-item">
+              <label class="switch-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="checkbox-show-label" checked onchange="updateSettings()" style="width: 18px; height: 18px;">
+                <span>Enable Alert Label Text</span>
+              </label>
+            </div>
+
+            <div class="form-item">
+              <label for="input-label-text">Alert Caption Text</label>
+              <input type="text" id="input-label-text" class="input-text" value="NEW FOLLOWER!" oninput="updateSettings()">
+            </div>
+
+            <div class="form-item">
+              <label for="select-label-font">Font Style</label>
+              <select id="select-label-font" class="select-input" onchange="updateSettings()">
+                <option value="'Fredoka', sans-serif">Fredoka (Kawaii Chubby)</option>
+                <option value="'Cherry Bomb One', cursive">Cherry Bomb (Bold Pop)</option>
+                <option value="'Quicksand', sans-serif">Quicksand (Modern Clean)</option>
+                <option value="'Pacifico', cursive">Pacifico (Cute Cursive)</option>
+                <option value="monospace">Retro Terminal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="group-title">🎨 Text Aesthetics</div>
+            
+            <div class="form-row">
+              <div class="form-item">
+                <label>Text Color</label>
+                <div class="color-picker-wrapper">
+                  <input type="color" id="color-label-text" class="color-input" value="#FFFFFF" onchange="updateSettings()">
+                  <div class="color-hex-label" id="hex-label-text" style="padding: 10px 4px; font-size: 11px;">#FFFFFF</div>
+                </div>
+              </div>
+              <div class="form-item">
+                <label>Border Stroke</label>
+                <div class="color-picker-wrapper">
+                  <input type="color" id="color-label-border" class="color-input" value="#4E1E00" onchange="updateSettings()">
+                  <div class="color-hex-label" id="hex-label-border" style="padding: 10px 4px; font-size: 11px;">#4E1E00</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item">
+                <label>Font Size</label>
+                <div class="slider-container">
+                  <input type="range" id="input-label-size" class="slider" min="12" max="44" value="24" oninput="updateSettings()">
+                  <span class="slider-val" id="val-label-size">24</span>
+                </div>
+              </div>
+              <div class="form-item">
+                <label>Offset X (px)</label>
+                <div class="slider-container">
+                  <input type="range" id="input-label-x-offset" class="slider" min="-150" max="150" value="0" oninput="updateSettings()">
+                  <span class="slider-val" id="val-label-x-offset">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>Offset Y (px)</label>
+              <div class="slider-container">
+                <input type="range" id="input-label-y-offset" class="slider" min="-150" max="150" value="0" oninput="updateSettings()">
+                <span class="slider-val" id="val-label-y-offset">0</span>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label for="select-text-anim">Label Action Animation</label>
+              <select id="select-text-anim" class="select-input" onchange="updateSettings()">
+                <option value="none">None (Static)</option>
+                <option value="pulse">💗 Heartbeat Bounce</option>
+                <option value="float" selected>🎈 Fluffy Wave Drift</option>
+                <option value="jiggle">🍭 Playful Jiggle</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 5: EXPORT GIF & WEBP -->
+        <div id="panel-export" class="tab-panel">
+          <div class="settings-group">
+            <div class="group-title">🎞️ Render & Export Output Settings</div>
+            
+            <div class="form-item">
+              <label>Export Format</label>
+              <select id="select-export-format" class="select-input">
+                <option value="webm" selected>WebM Video (Alpha Transparency)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item">
+                <label>Canvas Height/Width</label>
+                <select id="select-export-resolution" class="select-input" onchange="resizeCanvasViewport()">
+                  <option value="250">Small Alert (250x250)</option>
+                  <option value="400" selected>Medium Alert (400x400)</option>
+                  <option value="500">Standard Stream (500x500)</option>
+                  <option value="700">Large Stream (700x700)</option>
+                </select>
+              </div>
+              <div class="form-item">
+                <label>Frame Rate (FPS)</label>
+                <select id="select-export-fps" class="select-input">
+                  <option value="20" selected>20 FPS (Smooth - Recommended)</option>
+                  <option value="24">24 FPS (Pro Cinema)</option>
+                  <option value="60">60 FPS (Ultra Smooth)</option>
+                  <option value="120">120 FPS (High-Refresh Gaming)</option>
+                  <option value="144">144 FPS (Pro Esport Loop)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item">
+                <label>Loop Duration</label>
+                <select id="select-export-duration" class="select-input">
+                  <option value="1">1.0 Second</option>
+                  <option value="1.8" selected>1.8 Seconds (Ideal)</option>
+                  <option value="2.5">2.5 Seconds</option>
+                  <option value="3.5">3.5 Seconds</option>
+                </select>
+              </div>
+              <div class="form-item">
+                <label>Chroma/Transparency</label>
+                <select id="select-export-transparency" class="select-input">
+                  <option value="transparent" selected>Transparent Layer (Alpha)</option>
+                  <option value="#00FF00">Green Screen Chroma (#00FF00)</option>
+                  <option value="bubble">Match Speech Bubble Color</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group" style="border-color: var(--candy-pink); background: #FFF9FB;">
+            <div class="group-title" style="color: var(--candy-pink);">💖 Compile Alert Asset</div>
+            <p style="font-size: 11px; margin-bottom: 12px; color: var(--kawaii-gray);">
+              Click compile to capture your custom parametric animations frame-by-frame. Highly-optimized output will be generated right inside your browser!
+            </p>
+            <button class="btn btn-pink" style="width: 100%; font-size: 16px;" onclick="startCompileProcess()">
+              🎬 Compile & Build Alert 🎬
+            </button>
+          </div>
+
+
+        </div>
+
+      </div>
+
+      <!-- Footer action bar -->
+      <div class="sidebar-actions">
+        <button class="btn btn-outline" onclick="resetToReference()">
+          🔄 Reset to Very Rounded Ref Values
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Live Preview Area -->
+    <main id="preview-area">
+      <!-- Top header bar for testing environments -->
+      <div class="preview-bar">
+        <div class="preview-title">
+          <div class="indicator"></div>
+          <span>Interactive Viewport (FPS: 60)</span>
+        </div>
+        <div class="canvas-options">
+          <span style="font-size:12px; font-weight:700;">Bg Tester:</span>
+          <button class="canvas-bg-toggle active" onclick="changeTesterBg('checkerboard')" id="btn-bg-checkerboard">🏁 Checkerboard</button>
+          <button class="canvas-bg-toggle" onclick="changeTesterBg('greenscreen')" id="btn-bg-greenscreen">🟢 Chroma</button>
+        </div>
+      </div>
+
+      <!-- Main center canvas rendering -->
+      <div id="canvas-container">
+        
+        <div id="canvas-viewport" class="bg-checkerboard">
+          
+          <!-- Animated elements wrapper -->
+          <div id="alert-wrapper">
+            
+            <svg id="alert-speech-bubble" viewBox="-100 -100 600 600" width="100%" height="100%" style="overflow: visible;">
+              <defs>
+                <!-- Shadows for pop style -->
+                <filter id="cute-drop-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#4E1E00" flood-opacity="0.15" />
+                </filter>
+              </defs>
+
+              <!-- Main centered content group to prevent top boundary clipping -->
+              <g id="svg-main-content-group" transform="translate(0, 50)">
+                <!-- Outer Speech Bubble Group -->
+                <g id="svg-bubble-group">
+                  <path id="svg-bubble-path" 
+                        d="M 200,40 C 290,40 350,85 350,150 C 350,215 290,260 230,260 L 200,340 L 170,260 C 110,260 50,215 50,150 C 50,85 110,40 200,40 Z" 
+                        fill="#FF7272" 
+                        stroke="#4E1E00" 
+                        stroke-width="8" 
+                        stroke-linejoin="round" 
+                        stroke-linecap="round" />
+                </g>
+
+                <!-- Inner Icon Group (Tilted Heart & Highlights as default) -->
+                <g id="svg-icon-group" transform="translate(0, 0)">
+                  <!-- Main Heart Shape -->
+                  <path id="svg-icon-main" 
+                        d="M 200,220 C 145,180 85,125 115,75 C 140,40 180,60 200,85 C 220,60 260,40 285,75 C 315,125 255,180 200,220 Z" 
+                        fill="#FFFFFF" 
+                        stroke-linejoin="round" />
+                  
+                  <!-- Highlight line (bottom-left curve) -->
+                  <path id="svg-icon-highlight-line" 
+                        d="M 142,150 C 135,162 145,175 165,185" 
+                        fill="none" 
+                        stroke="#FF7272" 
+                        stroke-width="4" 
+                        stroke-linecap="round" />
+                  
+                  <!-- Highlight dot -->
+                  <circle id="svg-icon-highlight-dot" 
+                          cx="135" 
+                          cy="130" 
+                          r="5" 
+                          fill="#FF7272" />
+                  
+                  <!-- Hand-drawn Double cross marks (blush effect from record.mp4) -->
+                  <g id="svg-icon-blush">
+                    <path d="M 245,100 L 265,115" stroke="#FF7272" stroke-width="4" stroke-linecap="round" />
+                    <path d="M 255,95 L 248,118" stroke="#FF7272" stroke-width="4" stroke-linecap="round" />
+                  </g>
+                </g>
+              </g>
+            </svg>
+
+            <!-- Bottom Alert Label Text -->
+            <div class="alert-label-container" id="alert-label-box">
+              <span class="alert-label-text" id="alert-label-elem">NEW FOLLOWER!</span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Playback timeline helper -->
+        <div class="timeline-controls">
+          <button class="playback-btn" onclick="togglePlayback()" id="btn-playback" title="Play/Pause Preview">⏸</button>
+          <div class="timeline-progress-bar">
+            <div class="timeline-fill" id="timeline-fill-indicator"></div>
+          </div>
+          <span style="font-family: monospace; font-size:12px;" id="timeline-time-label">0.0s / 1.8s</span>
+          <button class="playback-btn" onclick="resetAnimationTime()" title="Restart Loop">🔄</button>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- EXPORT POPUP MODAL -->
+  <div class="modal-backdrop" id="export-modal-backdrop" onclick="closeExportModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h2>💝 Your Kawaii Alert is Ready!</h2>
+      <p>Your transparent animated alert WebM video has been successfully generated locally at high resolution. Ready to add straight into your OBS / Streamlabs media folder!</p>
+      
+      <div class="modal-preview-box" id="export-preview-container">
+        <!-- Rendered output GIF gets injected here -->
+        <img id="exported-gif-image" src="" alt="Kawaii Animated Alert">
+      </div>
+
+      <p style="font-size: 11px; color: var(--kawaii-gray); text-align: center;">
+        💡 <b>OBS Pro-Tip:</b> The higher the FPS, the better and it goes smoothly.
+      
+      <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 14px;">
+        <button class="btn btn-outline" onclick="closeExportModal()">Close</button>
+        <a id="btn-download-alert" href="#" class="btn btn-pink" style="text-decoration: none;">💾 Download WebM 💾</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tiny bottom pop notifications -->
+  <div class="toast" id="toast">Settings updated successfully! 🌸</div>
+
+</body>
+</html>
